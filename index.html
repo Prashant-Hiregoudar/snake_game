@@ -268,12 +268,29 @@ function init() {
   loop = setInterval(tick, speed);
 }
 
+const rainbowFoodColors = [
+  { color: '#ff3b30', glow: 'rgba(255,59,48,0.65)' },   // Red
+  { color: '#ff9500', glow: 'rgba(255,149,0,0.65)' },   // Orange
+  { color: '#ffd60a', glow: 'rgba(255,214,10,0.65)' },  // Yellow
+  { color: '#34c759', glow: 'rgba(52,199,89,0.65)' },   // Green
+  { color: '#0a84ff', glow: 'rgba(10,132,255,0.65)' },  // Blue
+  { color: '#5e5ce6', glow: 'rgba(94,92,230,0.65)' },   // Indigo
+  { color: '#bf5af2', glow: 'rgba(191,90,242,0.65)' }   // Violet
+];
+
 function placeFood() {
   let pos;
   do {
     pos = { x: Math.floor(Math.random() * COLS), y: Math.floor(Math.random() * ROWS) };
   } while (snake.some(s => s.x === pos.x && s.y === pos.y));
-  food = pos;
+
+  const colorChoice = rainbowFoodColors[Math.floor(Math.random() * rainbowFoodColors.length)];
+  food = {
+    ...pos,
+    color: colorChoice.color,
+    glow: colorChoice.glow,
+    radius: CELL * (0.22 + Math.random() * 0.18)
+  };
 }
 
 function tick() {
@@ -341,17 +358,25 @@ function draw() {
     }
   }
 
-  // Food with glow
+  // Rainbow bubble food: each bubble gets a random rainbow color and size.
   const fx = food.x * CELL + CELL / 2;
   const fy = food.y * CELL + CELL / 2;
-  const pulse = 0.7 + 0.3 * Math.sin(Date.now() / 200);
+  const pulse = 0.88 + 0.12 * Math.sin(Date.now() / 180);
+  const bubbleRadius = food.radius * pulse;
 
   ctx.save();
-  ctx.shadowColor = '#b65cff';
+  ctx.shadowColor = food.glow;
   ctx.shadowBlur = 18 * pulse;
-  ctx.fillStyle = '#b65cff';
+  ctx.fillStyle = food.color;
   ctx.beginPath();
-  ctx.arc(fx, fy, CELL * 0.35 * pulse, 0, Math.PI * 2);
+  ctx.arc(fx, fy, bubbleRadius, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Small glossy highlight makes the food look like a bubble.
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = 'rgba(255,255,255,0.65)';
+  ctx.beginPath();
+  ctx.arc(fx - bubbleRadius * 0.3, fy - bubbleRadius * 0.32, Math.max(1.2, bubbleRadius * 0.22), 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
